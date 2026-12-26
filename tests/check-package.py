@@ -59,11 +59,13 @@ def without_blocks(text: str) -> str:
             if number and line.strip() == "---":
                 frontmatter = False
         else:
-            match = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+            match = re.match(r"^ {0,3}(`{3,}|~{3,})([^\r\n]*)", line)
             if match and fence is None:
-                fence = (match[1][0], len(match[1]))
-                mask = True
-            elif match and fence and match[1][0] == fence[0] and len(match[1]) >= fence[1]:
+                if match[1][0] != "`" or "`" not in match[2]:
+                    fence = (match[1][0], len(match[1]))
+                    mask = True
+            elif (match and fence and match[1][0] == fence[0]
+                  and len(match[1]) >= fence[1] and not match[2].strip(" \t")):
                 fence = None
         output.append(re.sub(r"[^\n]", " ", line) if mask else line)
     return "".join(output)
